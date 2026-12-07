@@ -58,7 +58,7 @@ def run_once(protocol, parameters):
         os.remove(log)
 
     # run the java simulator
-    subprocess.run(cmd, cwd=SIM_DIR, check=True, timeout=60, capture_output=True)
+    subprocess.run(cmd, cwd=SIM_DIR, check=True, timeout=60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     # read the last line of the log file
     with open(log, "r") as file:
