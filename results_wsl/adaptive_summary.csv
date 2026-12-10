@@ -1,0 +1,6 @@
+method,overall_throughput,overall_utilization
+SR_N8,11110.4,8.89
+SR_N64,77140.5,61.71
+SR_N256,123897.3,99.12
+adaptive_hill,61550.9,49.24
+adaptive_util,85440.9,68.35
