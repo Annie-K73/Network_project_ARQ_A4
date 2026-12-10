@@ -1,0 +1,6 @@
+method,overall_throughput,pct_of_SR_N256,mean_N,convergence_epochs_per_phase
+SR_N8,10085.3,8.2,8.0,"[None, None, None, None, None, None, None]"
+SR_N64,70862.8,57.8,64.0,"[1, 1, None, 1, None, 1, None]"
+SR_N256,122593.7,100.0,256.0,"[1, 1, 1, 1, 1, 1, 1]"
+adaptive_hill,107998.0,88.1,189.5,"[3, 2, 3, 1, 1, 1, 1]"
+adaptive_util,69287.2,56.5,95.0,"[3, 2, 4, 1, 2, 1, 5]"
