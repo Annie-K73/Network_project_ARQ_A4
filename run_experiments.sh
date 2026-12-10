@@ -12,7 +12,7 @@
 # Simulation parameters, Java arguments, log parsing,
 # metrics and statistics follow the original implementation.
 
-export LC_ALL=C
+
 
 # ------------------------------------------------------------
 # DIRECTORIES
@@ -31,7 +31,7 @@ DEFAULT_PROPDELAY=30
 DEFAULT_RATE=125000
 DEFAULT_NUMPKT=10000
 DEFAULT_PKTSIZE=125
-DEFAULT_ERRP=0.0001
+DEFAULT_ERRP=0
 DEFAULT_DROPP=0
 DEFAULT_N=8
 
@@ -63,7 +63,7 @@ RUNS=10
 # CSV WRITER
 # ------------------------------------------------------------
 
-# Write one CSV row, quoting fields as Python csv.DictWriter does.
+
 write_csv_row() {
     local file="$1"
     shift
@@ -165,12 +165,12 @@ run_once() {
             ;;
     esac
 
-    # Format probabilities exactly like the Python f-string.
+    # Format probabilities
     local errP_formatted dropP_formatted
     printf -v errP_formatted "%.8f" "$errP"
     printf -v dropP_formatted "%.8f" "$dropP"
 
-    # Build exactly the same Java command as the Python script.
+    # Build the Java command
     local -a cmd=(
         java -cp . ARQ 1
         "$propdelay"
@@ -194,11 +194,10 @@ run_once() {
         rm "$log" || return 1
     fi
 
-    # Run Java from SIM_DIR, exactly as subprocess.run(cwd=SIM_DIR).
-
+    # echo "  DEBUG: cwd=$SIM_DIR cmd=${cmd[*]}"
     if (
         cd "$SIM_DIR" &&
-        timeout 60s "${cmd[@]}"
+        timeout --foreground 60s "${cmd[@]}" > /dev/null 2>&1
     ); then
         :
     else
@@ -225,7 +224,6 @@ run_once() {
         return 1
     fi
 
-    # Python uses split() and reads the first seven values.
     local -a values
     read -r -a values <<< "$last_line"
 
@@ -256,7 +254,6 @@ compute_metrics() {
     local pktsize="$2"
     local rate="$3"
 
-    # Same formulas as the original Python implementation.
     THROUGHPUT="$(
         awk -v n="$numpkt" -v s="$pktsize" -v t="$TIME_MS" \
             'BEGIN { print n * s / t * 1000 }'
@@ -464,7 +461,6 @@ run_experiment() {
             IFS=',' read -r retx_mean retx_std <<< "$stats"
 
             # One summary row per protocol/parameter value,
-            # exactly like the original Python script.
             write_csv_row "$summary_tmp" \
                 "$protocol" "$value" "$n_runs" \
                 "$throughput_mean" "$throughput_std" \
@@ -480,8 +476,7 @@ run_experiment() {
         done
     done
 
-    # The original Python script writes a summary only if at least
-    # one configuration has successful runs.
+
     if (( summary_count > 0 )); then
         mv "$summary_tmp" "$summary_file"
         echo "Summary written to $summary_file"
@@ -503,7 +498,6 @@ main() {
         return 0
     fi
 
-    # Parse --runs.
     local i=0
     while (( i < ${#arguments[@]} )); do
         if [[ "${arguments[$i]}" == "--runs" ]]; then
